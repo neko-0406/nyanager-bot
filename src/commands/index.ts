@@ -2,6 +2,7 @@ import { Collection } from "discord.js";
 import type { SlashCommand } from "../types/command.ts";
 import { clearCommand } from "./clear.ts";
 import { helpCommand } from "./help.ts";
+import { museCommand } from "./muse.ts";
 import { pingCommand } from "./ping.ts";
 import { pollCommand } from "./poll.ts";
 import { serverInfoCommand } from "./serverinfo.ts";
@@ -10,6 +11,7 @@ import { userInfoCommand } from "./userinfo.ts";
 export const allCommands: SlashCommand[] = [
   pingCommand,
   helpCommand,
+  museCommand,
   serverInfoCommand,
   userInfoCommand,
   clearCommand,
