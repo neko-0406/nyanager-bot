@@ -1,9 +1,6 @@
 export interface MuseConfig {
   geminiApiKey?: string;
   geminiModel: string;
-  openaiApiKey?: string;
-  openaiBaseUrl: string;
-  openaiModel: string;
   /** 自動反応（キーワードトリガー）のクールダウン（ミリ秒） */
   triggerCooldownMs: number;
 }
@@ -13,9 +10,6 @@ export function loadMuseConfig(env: Record<string, string | undefined> = process
   return {
     geminiApiKey: env.GEMINI_API_KEY?.trim() || undefined,
     geminiModel: env.GEMINI_MODEL?.trim() || "gemini-2.5-flash",
-    openaiApiKey: env.OPENAI_API_KEY?.trim() || undefined,
-    openaiBaseUrl: (env.OPENAI_BASE_URL?.trim() || "https://api.openai.com/v1").replace(/\/+$/, ""),
-    openaiModel: env.OPENAI_MODEL?.trim() || "gpt-4o-mini",
     triggerCooldownMs: Number.isFinite(cooldownSec) && cooldownSec >= 0 ? cooldownSec * 1000 : 30_000,
   };
 }

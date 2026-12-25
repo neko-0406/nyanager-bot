@@ -52,7 +52,6 @@ describe("Muse engine", () => {
   test("reports backend name based on env", () => {
     expect(getMuseBackendName(loadMuseConfig({}))).toContain("ローカル応答");
     expect(getMuseBackendName(loadMuseConfig({ GEMINI_API_KEY: "g-key" }))).toContain("Gemini");
-    expect(getMuseBackendName(loadMuseConfig({ OPENAI_API_KEY: "o-key" }))).toContain("OpenAI互換");
   });
 
   test("generates fallback reply and tracks channel history", async () => {

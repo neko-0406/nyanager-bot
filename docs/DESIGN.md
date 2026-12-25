@@ -101,8 +101,7 @@ tests/
 `src/muse/engine.ts` は環境変数に応じて自動的に応答バックエンドを切り替えます。
 
 1. `GEMINI_API_KEY` 設定時 → Google Gemini API（デフォルト: `gemini-2.5-flash`）
-2. `OPENAI_API_KEY` 設定時 → OpenAI互換 Chat Completions API（デフォルト: `gpt-4o-mini`）
-3. いずれも未設定時 → **ローカル応答モード**（トリガー種別に応じたキャラクター定型応答）
+2. 未設定時 → **ローカル応答モード**（トリガー種別に応じたキャラクター定型応答）
 
 チャンネルごとに直近 **10往復（20メッセージ）** の会話履歴をインメモリ保持し、文脈を踏まえた返答を行います。
 
@@ -117,9 +116,6 @@ tests/
 | `DISCORD_GUILD_ID` | 任意 | - | 指定時は該当サーバーへコマンド即時登録 |
 | `GEMINI_API_KEY` | 任意 | - | Gemini API キー |
 | `GEMINI_MODEL` | 任意 | `gemini-2.5-flash` | 使用する Gemini モデル |
-| `OPENAI_API_KEY` | 任意 | - | OpenAI 互換 API キー |
-| `OPENAI_BASE_URL` | 任意 | `https://api.openai.com/v1` | OpenAI 互換エンドポイント |
-| `OPENAI_MODEL` | 任意 | `gpt-4o-mini` | 使用するモデル名 |
 | `MUSE_TRIGGER_COOLDOWN_SEC` | 任意 | `30` | キーワード自動反応のクールダウン秒数 |
 
 ---

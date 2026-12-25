@@ -31,9 +31,6 @@ export function getMuseBackendName(config: MuseConfig = loadMuseConfig()): strin
   if (config.geminiApiKey) {
     return `Gemini (${config.geminiModel})`;
   }
-  if (config.openaiApiKey) {
-    return `OpenAI互換 (${config.openaiModel})`;
-  }
   return "ローカル応答（APIキー未設定）";
 }
 
@@ -60,9 +57,9 @@ export function buildFallbackReply(
         return `はーい、${userName}さん！どうしたの？何かお手伝いしようか？`;
       }
       if (/[?？]$/.test(cleaned)) {
-        return `「${cleaned}」だね！いい質問✨（より自由なAI会話をしたいときは \`.env\` に \`GEMINI_API_KEY\` または \`OPENAI_API_KEY\` を設定してみてね！）`;
+        return `「${cleaned}」だね！いい質問✨（より自由なAI会話をしたいときは \`.env\` に \`GEMINI_API_KEY\` を設定してみてね！）`;
       }
-      return `${userName}さん、「${cleaned}」だね！しっかり受け取ったよ〜 👍（AI会話モードは \`.env\` にAPIキーを設定すると解放されます！）`;
+      return `${userName}さん、「${cleaned}」だね！しっかり受け取ったよ〜 👍（AI会話モードは \`.env\` に \`GEMINI_API_KEY\` を設定すると解放されます！）`;
     }
   }
 }
@@ -108,46 +105,6 @@ async function callGemini(
   return text;
 }
 
-async function callOpenAI(
-  config: MuseConfig,
-  history: readonly ChatTurn[],
-  userPrompt: string,
-): Promise<string> {
-  const url = `${config.openaiBaseUrl}/chat/completions`;
-  const messages = [
-    { role: "system", content: MUSE_SYSTEM_PROMPT },
-    ...history,
-    { role: "user", content: userPrompt },
-  ];
-
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${config.openaiApiKey}`,
-    },
-    body: JSON.stringify({
-      model: config.openaiModel,
-      messages,
-      temperature: 0.8,
-      max_tokens: 400,
-    }),
-  });
-
-  if (!res.ok) {
-    throw new Error(`OpenAI API error (${res.status}): ${await res.text()}`);
-  }
-
-  const data = (await res.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  const text = data.choices?.[0]?.message?.content?.trim();
-  if (!text) {
-    throw new Error("OpenAI API returned empty response");
-  }
-  return text;
-}
-
 export interface GenerateReplyParams {
   channelId: string;
   userName: string;
@@ -163,14 +120,9 @@ export async function generateMuseReply(params: GenerateReplyParams): Promise<st
   const contextTag = params.trigger.hint ? `（きっかけ: ${params.trigger.hint}）` : "";
   const userPrompt = `${params.userName}${contextTag}: ${params.message}`;
 
-  let reply: string;
-  if (config.geminiApiKey) {
-    reply = await callGemini(config, history, userPrompt);
-  } else if (config.openaiApiKey) {
-    reply = await callOpenAI(config, history, userPrompt);
-  } else {
-    reply = buildFallbackReply(params.userName, params.message, params.trigger);
-  }
+  const reply = config.geminiApiKey
+    ? await callGemini(config, history, userPrompt)
+    : buildFallbackReply(params.userName, params.message, params.trigger);
 
   appendHistory(params.channelId, userPrompt, reply);
   return reply.slice(0, 1900);
