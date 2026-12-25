@@ -71,6 +71,25 @@ bun run dev
 bun run start
 ```
 
+## Docker での起動（Docker Compose）
+
+`.env` を用意した状態で以下を実行すると、コンテナ上で Bot が常駐起動します。  
+ダウンロードされた画像（`./downloads`）と監視チャンネル設定（`./data`）はホスト側に永続化されます。
+
+```bash
+# スラッシュコマンドを登録（初回またはコマンド追加時）
+docker compose run --rm bot bun run deploy
+
+# ビルドしてバックグラウンド起動
+docker compose up -d --build
+
+# ログ確認
+docker compose logs -f
+
+# 停止
+docker compose down
+```
+
 ## テスト・型チェック
 
 ```bash
