@@ -6,12 +6,14 @@ import { museCommand } from "./muse.ts";
 import { pingCommand } from "./ping.ts";
 import { pollCommand } from "./poll.ts";
 import { serverInfoCommand } from "./serverinfo.ts";
+import { twitterCommand } from "./twitter.ts";
 import { userInfoCommand } from "./userinfo.ts";
 
 export const allCommands: SlashCommand[] = [
   pingCommand,
   helpCommand,
   museCommand,
+  twitterCommand,
   serverInfoCommand,
   userInfoCommand,
   clearCommand,

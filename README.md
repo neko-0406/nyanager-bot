@@ -10,12 +10,18 @@ Bun と TypeScript、discord.js v14 で構築した Discord 管理＆キャラ�
 | `/muse ask <message>` | キャラクターAI「Muse」に話しかける |
 | `/muse reset` | 現在のチャンネルでの Muse の会話履歴をリセット |
 | `/muse profile` | Muse の現在の応答エンジンや喋るきっかけを表示 |
+| `/twitter add [channel]` | 指定（または現在）のチャンネル・スレッドを Twitter/X 画像自動保存の対象に追加 |
+| `/twitter remove [channel]` | Twitter/X 画像自動保存の対象から解除 |
+| `/twitter list` | 監視中のチャンネル・スレッドと保存先フォルダを表示 |
 | `/ping` | Botの応答速度（API往復 / WebSocket）を確認 |
 | `/help` | 利用可能なコマンド一覧を表示 |
 | `/serverinfo` | サーバー名・ID・メンバー数・ブーストレベル・作成日を表示 |
 | `/userinfo` | 指定ユーザー（または自分）の情報を表示 |
 | `/clear` | 指定件数（1〜100件）のメッセージを一括削除（要「メッセージの管理」権限） |
 | `/poll` | ボタン投票付きのアンケートを作成（リアルタイム集計・投票取り消し対応） |
+
+### Twitter/X オリジナル画像自動保存
+- 監視対象に登録したチャンネル／スレッド（または監視対象チャンネル配下のスレッド）に `twitter.com` / `x.com` のリンクを貼ると、オリジナル画質（`name=orig`）の画像を自動で `TWITTER_DOWNLOAD_DIR`（デフォルト `./downloads/twitter`）に保存します。
 
 ### Muse が Discord 上で喋るきっかけ
 - `@Muse` でメンションされたとき

@@ -2,8 +2,51 @@ import type { Message } from "discord.js";
 import { generateMuseReply } from "../muse/engine.ts";
 import { loadMuseConfig } from "../muse/persona.ts";
 import { CooldownTracker, detectTriggerReason } from "../muse/triggers.ts";
+import { downloadTweetOriginalImages, extractTweetRefs } from "../twitter/downloader.ts";
+import { twitterWatchStore } from "../twitter/store.ts";
 
 const cooldownTracker = new CooldownTracker();
+
+async function handleWatchedTwitterLinks(message: Message): Promise<boolean> {
+  const parentId = "parentId" in message.channel ? message.channel.parentId : null;
+  if (!twitterWatchStore.isWatched(message.channelId, parentId)) {
+    return false;
+  }
+
+  const refs = extractTweetRefs(message.content);
+  if (refs.length === 0) {
+    return false;
+  }
+
+  const downloadDir = twitterWatchStore.getDownloadDir();
+  const savedFiles: string[] = [];
+
+  for (const ref of refs) {
+    try {
+      const results = await downloadTweetOriginalImages(ref, downloadDir);
+      for (const item of results) {
+        savedFiles.push(item.fileName);
+      }
+    } catch (error) {
+      console.error(`Failed to download Twitter images for ${ref.url}:`, error);
+    }
+  }
+
+  if (savedFiles.length > 0) {
+    try {
+      await message.react("📥");
+    } catch {
+      // リアクション権限がない場合は無視
+    }
+    await message.reply({
+      content: `オリジナル画像を ${savedFiles.length}枚 保存したよ！\n${savedFiles.map((f) => `• \`${f}\``).join("\n")}`,
+      allowedMentions: { repliedUser: false },
+    });
+    return true;
+  }
+
+  return false;
+}
 
 export async function handleMessageCreate(message: Message): Promise<void> {
   if (message.author.bot || !message.guild) {
@@ -14,6 +57,8 @@ export async function handleMessageCreate(message: Message): Promise<void> {
   if (!botUser) {
     return;
   }
+
+  await handleWatchedTwitterLinks(message);
 
   const isMentioned = message.mentions.has(botUser);
   let isReplyToBot = false;
